@@ -80,6 +80,7 @@ Generative AI (Claude, Anthropic) was used extensively in this project: to imple
   type        = {Working paper},
   year        = {2026},
   month       = dec,
+  doi         = {10.5281/zenodo.25153591},
   url         = {https://vincenthuang.me}
 }
 ```
