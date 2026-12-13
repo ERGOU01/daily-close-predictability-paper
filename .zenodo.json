@@ -26,6 +26,11 @@
       "identifier": "https://vincenthuang.me",
       "relation": "isSupplementTo",
       "scheme": "url"
+    },
+    {
+      "identifier": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7820559",
+      "relation": "isIdenticalTo",
+      "resource_type": "publication-workingpaper"
     }
   ]
 }

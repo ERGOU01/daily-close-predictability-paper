@@ -2,6 +2,8 @@
 
 **Wenfeng Huang** · ORCID [0009-0002-6075-9476](https://orcid.org/0009-0002-6075-9476) · Working paper, December 2026 · <https://vincenthuang.me>
 
+Preprint: [SSRN 7820559](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7820559)
+
 This repository contains the LaTeX source, figures, tables and table/figure scripts for the working paper. The compiled paper is `main.pdf`.
 
 ## Abstract
