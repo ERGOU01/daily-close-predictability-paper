@@ -11,7 +11,7 @@ authors:
 date-released: "2026-12-14"
 url: "https://vincenthuang.me"
 repository-code: "https://github.com/ERGOU01/daily-close-predictability-paper"
-doi: "10.5281/zenodo.25153592"
+doi: "10.5281/zenodo.25153591"
 license:
   - CC-BY-4.0
   - MIT
@@ -34,5 +34,6 @@ preferred-citation:
   year: 2026
   month: 12
   url: "https://vincenthuang.me"
+  doi: "10.5281/zenodo.25153591"
   notes: "Working paper"
   license: CC-BY-4.0

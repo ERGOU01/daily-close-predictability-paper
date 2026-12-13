@@ -1,10 +1,10 @@
 # What Daily Closing Data Can and Cannot Sharpen: Out-of-Sample Interval Calibration, Variance Saturation, and E-Process Detection Horizons
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25153592.svg)](https://doi.org/10.5281/zenodo.25153592)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25153591.svg)](https://doi.org/10.5281/zenodo.25153591)
 
 **Wenfeng Huang** · ORCID [0009-0002-6075-9476](https://orcid.org/0009-0002-6075-9476) · Working paper, December 2026 · <https://vincenthuang.me>
 
-Archived release (v1.0.0): [doi:10.5281/zenodo.25153592](https://doi.org/10.5281/zenodo.25153592) · Preprint: [SSRN 7820559](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7820559)
+Zenodo archive: [doi:10.5281/zenodo.25153591](https://doi.org/10.5281/zenodo.25153591) (concept DOI; always resolves to the latest archived version) · Preprint: [SSRN 7820559](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7820559)
 
 This repository contains the LaTeX source, figures, tables and table/figure scripts for the working paper. The compiled paper is `main.pdf`.
 
