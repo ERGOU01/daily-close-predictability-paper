@@ -1,6 +1,6 @@
 # What Daily Closing Data Can and Cannot Sharpen: Out-of-Sample Interval Calibration, Variance Saturation, and E-Process Detection Horizons
 
-**Wenfeng Huang** · Working paper, December 2026 · <https://vincenthuang.me>
+**Wenfeng Huang** · ORCID [0009-0002-6075-9476](https://orcid.org/0009-0002-6075-9476) · Working paper, December 2026 · <https://vincenthuang.me>
 
 This repository contains the LaTeX source, figures, tables and table/figure scripts for the working paper. The compiled paper is `main.pdf`.
 
