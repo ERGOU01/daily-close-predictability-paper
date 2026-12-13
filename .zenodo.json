@@ -1,0 +1,30 @@
+{
+  "upload_type": "publication",
+  "publication_type": "workingpaper",
+  "title": "What Daily Closing Data Can and Cannot Sharpen: Out-of-Sample Interval Calibration, Variance Saturation, and E-Process Detection Horizons",
+  "creators": [
+    {
+      "name": "Huang, Wenfeng"
+    }
+  ],
+  "publication_date": "2026-12-14",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "description": "Using only daily closing data—S&P 500 index levels from 1975, Cboe implied-volatility indices from 1990, FRED macro-financial series and a licensed gold ETF series—we run three strictly out-of-sample experiments on non-overlapping windows. (I) Gaussian intervals scaled by implied volatility over-cover: at nominal 80% the 5-day interval covers 0.9016 and the 20-day interval 0.9396. Expanding-window conformal rescaling restores nominal coverage with intervals 71.3%–80.0% as wide and improves the mean Winkler score by 3.54%–12.29%, with bootstrap intervals excluding zero. (II) Implied variance exceeds subsequent realized variance on 85.04% of days at 20 days and 79.89% at 5 days, yet a constant discount fails in stress. A one-parameter saturating discount beats the constant discount at 5 days on the long track (QLIKE gain 0.0186, 95% CI [0.0044, 0.0356]); at 20 days no model reliably beats raw VIX. (III) A pre-registered 20-day gold-direction model has a Brier skill score of 0.0003, and none of eleven structural variants improves upon it. Using an exact, untruncated per-window bound on paired Winkler differences, we show that confirming the interval gains prospectively with an e-process would take a median 6.48–8.46 years at 5 days (16.38–32.09 years conservatively) and 12.78–29.52 years at 20 days. Offline statistical significance and prospective verifiability are distinct objects. The paper, figures, tables and aggregate data are licensed under CC BY 4.0; all code in scripts/ is licensed under the MIT License.",
+  "keywords": [
+    "conformal prediction",
+    "Winkler score",
+    "QLIKE",
+    "variance risk premium",
+    "e-processes",
+    "anytime-valid inference",
+    "forecast evaluation"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://vincenthuang.me",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

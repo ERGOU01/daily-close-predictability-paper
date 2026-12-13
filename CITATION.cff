@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "What Daily Closing Data Can and Cannot Sharpen: Out-of-Sample Interval Calibration, Variance Saturation, and E-Process Detection Horizons"
+abstract: "Three strictly out-of-sample experiments on daily closing data (S&P 500, Cboe implied-volatility indices, FRED series and a licensed gold ETF series): conformal return intervals, realized-variance forecasts with a saturating discount of implied variance, and 20-day gold direction, together with exact-bound e-process detection horizons for forward verification. This archive holds the LaTeX source, tables, figures and the scripts that build them from an aggregate extract; it contains no price or return series."
+authors:
+  - family-names: Huang
+    given-names: Wenfeng
+    website: "https://vincenthuang.me"
+date-released: "2026-12-14"
+url: "https://vincenthuang.me"
+repository-code: "https://github.com/ERGOU01/daily-close-predictability-paper"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - conformal prediction
+  - Winkler score
+  - QLIKE
+  - variance risk premium
+  - e-processes
+  - anytime-valid inference
+  - forecast evaluation
+preferred-citation:
+  type: report
+  title: "What Daily Closing Data Can and Cannot Sharpen: Out-of-Sample Interval Calibration, Variance Saturation, and E-Process Detection Horizons"
+  authors:
+    - family-names: Huang
+      given-names: Wenfeng
+      website: "https://vincenthuang.me"
+  year: 2026
+  month: 12
+  url: "https://vincenthuang.me"
+  notes: "Working paper"
+  license: CC-BY-4.0

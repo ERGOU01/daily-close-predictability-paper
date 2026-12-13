@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\caption{Experiment III: 20-day gold direction, registered model and eleven structural variants (133 non-overlapping windows; origins 2016-02-08 to 2026-08-10, last window ending 2026-09-08).}
+\label{tab:gold}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrlrrrl@{}}
+\toprule
+Variant & BSS & [95\% CI] & Brier & LogSS & Calls & $\Delta$BSS vs V0 [95\% CI] \\
+\midrule
+V0 registered F-direction v2 & 0.0003 & [$-$0.0104, 0.0139] & 0.2442 & 0.0003 & 3 (0.6667) & -- \\
+V1 sign constraints & 0.0019 & [$-$0.0083, 0.0150] & 0.2438 & 0.0014 & 3 (0.6667) & 0.0016 [$-$0.0019, 0.0057] \\
+V2 forgetting, half-life 504 & $-$0.0409 & [$-$0.0753, 0.0129] & 0.2542 & $-$0.0303 & 26 (0.5385) & $-$0.0412 [$-$0.0732, 0.0048] \\
+V2 half-life 504 + signs & $-$0.0209 & [$-$0.0487, 0.0325] & 0.2494 & $-$0.0150 & 21 (0.6190) & $-$0.0212 [$-$0.0474, 0.0243] \\
+V2 forgetting, half-life 1260 & $-$0.0169 & [$-$0.0334, 0.0143] & 0.2484 & $-$0.0122 & 14 (0.6429) & $-$0.0172 [$-$0.0299, 0.0042] \\
+V2 half-life 1260 + signs & $-$0.0103 & [$-$0.0262, 0.0215] & 0.2468 & $-$0.0074 & 14 (0.6429) & $-$0.0106 [$-$0.0239, 0.0122] \\
+V3 correlation-regime weights & $-$0.0099 & [$-$0.0176, 0.0027] & 0.2467 & $-$0.0072 & 7 (0.4286) & $-$0.0102 [$-$0.0216, 0.0022] \\
+V3 regime + signs & $-$0.0034 & [$-$0.0081, 0.0088] & 0.2451 & $-$0.0024 & 4 (0.7500) & $-$0.0037 [$-$0.0128, 0.0062] \\
+V4 vol-scaled ridge, $\lambda=0.1$ & $-$0.0021 & [$-$0.0134, 0.0196] & 0.2448 & $-$0.0014 & 9 (0.5556) & $-$0.0024 [$-$0.0090, 0.0109] \\
+V4 vol-scaled ridge, $\lambda=1$ & $-$0.0007 & [$-$0.0077, 0.0127] & 0.2444 & $-$0.0004 & 3 (0.6667) & $-$0.0010 [$-$0.0076, 0.0073] \\
+V4 vol-scaled ridge, $\lambda=5$ & 0.0003 & [$-$0.0027, 0.0055] & 0.2442 & 0.0002 & 0 & $-$0.0000 [$-$0.0097, 0.0086] \\
+V5 rate decomposition (penalized) & 0.0004 & [$-$0.0016, 0.0018] & 0.2442 & 0.0003 & 0 & 0.0001 [$-$0.0135, 0.0098] \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{\linewidth}{\scriptsize Notes: BSS $=1-\mathrm{Brier}_{\text{model}}/\mathrm{Brier}_{\text{clim}}$ with the expanding-window up-rate as climatology (Brier$_{\text{clim}}=0.2443$ for every variant). $\Delta\mathrm{BSS}=\mathrm{BSS}_{\text{variant}}-\mathrm{BSS}_{\mathrm{V0}}$. Calls are windows with $p\ge0.60$ or $p\le0.40$, hit rate in parentheses. Moving-block bootstrap over windows, block 8, 2{,}000 replications. The registered v2 backtest file reports BSS 0.0003 with its own bootstrap interval [$-$0.0120, 0.0140] (block 6, 10{,}000 replications). No variant met the pre-written trigger for a forward e-process. The entry $-$0.0000 for V4 with $\lambda=5$ denotes a negative value smaller than 0.00005 in magnitude, specifically $-3.10\times10^{-5}$.}
+\end{table}

@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+% amsmath, amssymb and amsthm must precede newtxmath
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[authoryear,round]{natbib}
+\definecolor{deepteal}{HTML}{115B63}
+\usepackage[colorlinks=true,linkcolor=deepteal,citecolor=deepteal,urlcolor=deepteal]{hyperref}
+\usepackage{xurl}
+\usepackage[section]{placeins}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\IV}{\mathrm{IV}}
+\newcommand{\QL}{\mathrm{QLIKE}}
+\newcommand{\clip}{\operatorname{clip}}
+
+\title{What Daily Closing Data Can and Cannot Sharpen:\\[2pt]
+\large Out-of-Sample Interval Calibration, Variance Saturation,\\ and E-Process Detection Horizons}
+\author{Wenfeng Huang\thanks{Independent researcher. Project website: \href{https://vincenthuang.me}{vincenthuang.me}. This is a working paper; it reports offline, descriptive statistics and does not constitute investment advice. All errors are the author's.}}
+\date{Working paper, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Using only daily closing data---S\&P 500 index levels from 1975, Cboe implied-volatility indices from 1990, FRED macro-financial series and a licensed gold ETF series---we run three strictly out-of-sample experiments on non-overlapping windows. (I) Gaussian intervals scaled by implied volatility over-cover: at nominal 80\% the 5-day interval covers 0.9016 and the 20-day interval 0.9396. Expanding-window conformal rescaling restores nominal coverage with intervals 71.3\%--80.0\% as wide and improves the mean Winkler score by 3.54\%--12.29\%, with bootstrap intervals excluding zero. (II) Implied variance exceeds subsequent realized variance on 85.04\% of days at 20 days and 79.89\% at 5 days, yet a constant discount fails in stress. A one-parameter saturating discount beats the constant discount at 5 days on the long track (QLIKE gain 0.0186, 95\% CI [0.0044, 0.0356]); at 20 days no model reliably beats raw VIX. (III) A pre-registered 20-day gold-direction model has a Brier skill score of 0.0003, and none of eleven structural variants improves upon it. Using an exact, untruncated per-window bound on paired Winkler differences, we show that confirming the interval gains prospectively with an e-process would take a median 6.48--8.46 years at 5 days (16.38--32.09 years conservatively) and 12.78--29.52 years at 20 days. Offline statistical significance and prospective verifiability are distinct objects.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Keywords:} conformal prediction; Winkler score; QLIKE; variance risk premium; e-processes; anytime-valid inference; forecast evaluation.\\
+\noindent\textbf{JEL:} C12, C22, C53, G17.
+
+\section{Introduction and related literature}\label{sec:intro}
+
+An empirical forecaster publishing daily risk or return benchmarks from closing prices faces two distinct questions. The first is retrospective: on the history available today, does a candidate model beat a simple benchmark out of sample? The second is prospective: if the candidate is adopted now, how long would a forward record have to run before an anytime-valid test could confirm the advantage at a fixed error rate? Standard forecast-comparison practice \citep{diebold1995} answers the first question. This paper argues, with exact numbers from a single, fully logged research programme, that the second question can have a very different answer, and that the gap is large enough to change what a careful forecaster should promise.
+
+We study three targets of increasing difficulty for daily-close data: quantile intervals for $H$-day equity index returns, the level of $H$-day realized variance, and the direction of 20-day gold returns. For intervals we compare Gaussian intervals scaled by option-implied volatility with nonparametric split-conformal rescalings \citep{vovk2005,lei2018} and with adaptive conformal inference \citep[ACI;][]{gibbs2021}, scoring them with the interval score of \citet{winkler1972}, a strictly proper scoring rule for central intervals \citep{gneiting2007}, alongside empirical coverage diagnostics by tail, rolling window and volatility regime (we do not compute the formal likelihood-ratio tests of \citealp{christoffersen1998}). For variance we use the QLIKE loss, which is robust to noise in the realized-variance proxy \citep{patton2011}, and we build on the persistent wedge between implied and realized variance documented by \citet{carrwu2009} and \citet{bollerslev2009}; heterogeneous autoregressive (HAR) predictors \citep{corsi2009} serve as additional features. For direction we use the Brier score \citep{brier1950} of a logistic model that was registered before any backtest. Statistical uncertainty in the offline comparisons is measured with the moving-block bootstrap \citep{kunsch1989}; the stationary bootstrap of \citet{politis1994} is the natural alternative with random block lengths.
+
+For the prospective question we use test martingales and e-processes \citep{ville1939,shafer2021,vovkwang2021,ramdas2023,grunwald2024}, which allow a forward record to be inspected at any time without inflating the error rate. Betting e-processes require bounded increments \citep{waudbysmith2024,shekhar2024}. Our main methodological contribution is to show that for paired Winkler score differences an exact bound is available at forecast time, so the bet needs no truncation (Proposition~\ref{prop:bound}). This matters: an earlier truncated version of the same test reported detection horizons of 1.64--2.10 years, and we trace that optimism to the clipping discarding exactly the windows in which the narrower interval failed.
+
+The paper is deliberately descriptive. Apart from the registered gold-direction model, all comparisons were run as exploratory or post-hoc analyses, and we flag every choice made after seeing results. Our conclusion is a hierarchy: daily-close data sharpen interval calibration materially, sharpen short-horizon variance levels modestly, and leave 20-day direction unpredictable with the features considered---but even the robust interval gains would take years to decades to confirm prospectively.
+
+\section{Data, multi-horizon alignment, and non-overlapping design}\label{sec:data}
+
+\paragraph{Sources.} Table~\ref{tab:data} lists all inputs. Equity and volatility series are the official Cboe daily history files for the S\&P 500 index (SPX), VIX, VIX9D and VIX3M; a 30-day constant-maturity VX futures price is interpolated from Cboe settlements. Macro-financial inputs for the gold model are FRED series DFII10, DTWEXBGS, T10YIE and THREEFYTP10. Gold enters through the adjusted close of the GLD exchange-traded fund obtained from Tiingo under a licence that does not permit redistribution; GLD values were held in memory only, and this paper reports only aggregate statistics, sample sizes and dates derived from them.
+
+\paragraph{Calendar alignment.} All series are aligned to the SPX trading calendar. Rows on non-trading days are removed and counted (for example, 35 VIX rows on SPX holidays), and an incomplete trailing SPX row present in the SPX file used by the first interval run affected only its final window. Implied volatility enters as an annualized decimal $\IV_t$; for a horizon of $H$ trading days the implied standard deviation of the $H$-day percentage return is
+\begin{equation}
+\sigma_t = 100\,\IV_t\sqrt{H/252}. \label{eq:sigma}
+\end{equation}
+We use VIX9D for $H=5$ and VIX for $H=20$.
+
+\paragraph{Non-overlapping evaluation.} Every out-of-sample evaluation uses windows that start every $H$ trading days and do not overlap, so each score is settled before the next forecast is issued. This matters for the e-processes of Section~\ref{sec:method}, which are only valid when each bet is placed on information available at the previous settlement. Interval experiments use the first 100 windows as burn-in and then calibrate on all windows that ended before the current window starts. The variance experiment trains on overlapping daily samples whose targets are fully observed ($s+H\le t$) and refits at every evaluation origin. Track 1A uses SPX and VIX from 1990 and evaluates from January 1995; track 1B adds VIX9D, VIX3M and VX futures, starts when all features exist (20 May 2013) and evaluates after 504 trading days. The gold model refits every 20 trading days and is scored on 133 non-overlapping windows from February 2016.
+
+\input{tables/tab1_data.tex}
+
+\section{Methodology and the exact-bound e-process framework}\label{sec:method}
+
+\subsection{Intervals}
+Let $R_t = 100\,(P_{t+H}/P_t - 1)$ be the $H$-day SPX return in percentage points and $z_t = R_t/\sigma_t$ the return standardized by~\eqref{eq:sigma}. For a calibration set $\mathcal C_t$ of $n$ standardized returns sorted increasingly, define the upper and lower empirical quantiles
+\begin{equation}
+q^{+}_p = z_{(\lceil (n+1)p\rceil)}, \qquad q^{-}_p = z_{(\lfloor (n+1)p\rfloor)},
+\end{equation}
+with ranks clipped to $\{1,\dots,n\}$. At nominal coverage $1-\alpha$ the models are:
+\begin{align}
+\text{B0\_gauss:}\quad & [L_t,U_t] = \pm\, \Phi^{-1}(1-\alpha/2)\,\sigma_t,\\
+\text{M1\_sym:}\quad & [L_t,U_t] = \pm\, q^{+}_{1-\alpha}\big(\{|z_s|\}_{s\in\mathcal C_t}\big)\,\sigma_t,\\
+\text{M2\_asym:}\quad & [L_t,U_t] = \big[q^{-}_{\alpha/2}(\{z_s\}),\; q^{+}_{1-\alpha/2}(\{z_s\})\big]\,\sigma_t.
+\end{align}
+The suffix \texttt{\_exp} denotes an \emph{expanding} calibration set (all windows that ended before $t$); \texttt{\_emp} denotes a rolling set of the last 100 windows. No exponential weighting is used. M3\_aci applies the update of \citet{gibbs2021} separately to each tail of M2 on the rolling set, $\alpha^{\mathrm{lo}}_{t+1}=\clip\{\alpha^{\mathrm{lo}}_t+\gamma(\alpha/2-\mathbf 1[R_t<L_t]),\,0.002,\,0.40\}$ and symmetrically for the upper tail, with $\gamma\in\{0.005,0.01,0.02\}$. Benchmarks also include a calendar-day scaling ($\sqrt{7/365}$) of VIX9D and a Gaussian interval on 20-day realized volatility.
+
+Intervals are scored with the Winkler score at the nominal $\alpha$,
+\begin{equation}
+W_\alpha(L,U;y) = (U-L) + \tfrac{2}{\alpha}(L-y)\mathbf 1[y<L] + \tfrac{2}{\alpha}(y-U)\mathbf 1[y>U], \label{eq:winkler}
+\end{equation}
+and its normalized version $W_\alpha/\sigma_t$, which prevents high-volatility windows from dominating averages. Paired differences are $d_t = W_\alpha(\text{B0}) - W_\alpha(\text{model})$, positive when the model is better.
+
+\subsection{Variance}
+The target is the annualized sample variance of the next $H$ daily log returns, $v_t = \frac{252}{H-1}\sum_{k=t+1}^{t+H}(r_k-\bar r)^2$. Forecasts $\hat v_t$ are scored by
+\begin{equation}
+\QL(v,\hat v) = v/\hat v - \ln(v/\hat v) - 1. \label{eq:qlike}
+\end{equation}
+The benchmark B0 is $\hat v_t=\IV_t^2$. The constant discount Q0\_ratio is $\hat v_t = k\,\IV_t^2$, estimated as an intercept-only Gamma generalized linear model with log link and offset $\ln \IV_t^2$, which reproduces the closed form $k=\overline{v/\IV^2}$ on the training window. The saturating discount is
+\begin{equation}
+\text{S1\_sat:}\qquad \hat v_t = \IV_t^2\Big(1-\frac{\delta}{1+(\IV_t/\tau)^2}\Big),\qquad \tau = 0.25, \label{eq:s1}
+\end{equation}
+with $\delta\in[0,0.999]$ chosen to minimize mean training QLIKE (grid of step 0.001 followed by golden-section refinement). The discount is largest in calm markets and fades as implied volatility rises above $\tau$. Two further model families are used. \emph{Log-variance models} (M1\_har\_vix\_log, M2b\_slope\_iv9 and M3\_vx, the last adding the VX futures premium) regress $\ln v$ by OLS on log HAR terms, log implied volatility and, where present, the term-structure slope or the futures premium, and are back-transformed with the smearing estimator of \citet{duan1983}. \emph{Ratio models} (U1, U2, U2t, L1\_lev and A1\_anchor) are Gamma log-link GLMs with offset $\ln\IV_t^2$ and regressors expressed as log-ratios to implied variance: weekly and monthly HAR terms (U1), plus the term-structure slope entered linearly (U2) or bounded by a $\tanh$ transform (U2t), downside-return terms (L1\_lev), or an IV30/IV3M blend of the offset (A1\_anchor). A free-elasticity Gamma GLM, Q1\_free with $\ln\hat v_t=c+b\ln\IV_t^2$, completes the set. Full definitions are in the replication files.
+
+\subsection{Gold direction}
+The registered model (F-direction, version~2) predicts $P(P_{t+20}>P_t)$ for GLD by an intercept logistic regression on three features standardized within each expanding training window: the 20-day change in the 10-year real yield lagged one day ($G_1$), the 20-day log change in the broad dollar index lagged six days ($G_2$) and the 252-day log return of GLD ($G_3$). It is fitted on an expanding window, refitted every 20 trading days and scored by the Brier score against the expanding-window up-rate (climatology), giving the Brier skill score $\mathrm{BSS}=1-\mathrm{Brier}_{\text{model}}/\mathrm{Brier}_{\text{clim}}$. A window counts as a directional call when $\hat p_t\ge0.60$ or $\hat p_t\le0.40$; otherwise the model is treated as neutral.
+
+\subsection{Offline inference}
+Means of paired differences are reported with 95\% percentile intervals from a non-circular moving-block bootstrap \citep{kunsch1989}, using blocks of 12 windows at $H=5$ and 8 at $H=20$ (8 for the gold windows), 2{,}000 replications and a fixed seed per comparison. We do not report $p$-values. Sub-sample checks split windows into halves, drop windows starting in 2020, and condition on VIX at the origin ($\ge25$ versus $<25$).
+
+\subsection{Exact-bound e-processes}
+Let $\mathcal F_{t-1}$ denote information at the time window $t$ is opened. We test $H_0:\E[d_t\mid\mathcal F_{t-1}]\le0$ for all $t$ (the candidate is not better in conditional expectation). A betting e-process needs a bounded increment. The key observation is that the Winkler difference has a predictable bound.
+
+\begin{proposition}[Exact predictable bound]\label{prop:bound}
+Fix two intervals $[L_B,U_B]$ and $[L_M,U_M]$ issued at the start of window $t$ at the same nominal level $\alpha$, and let $D(y)=W_\alpha(L_B,U_B;y)-W_\alpha(L_M,U_M;y)$. Then
+\begin{equation}
+\sup_{y\in\mathbb R}|D(y)| = c_t := \max_{y\in\{L_B,U_B,L_M,U_M\}} |D(y)|,
+\end{equation}
+and $c_t$ is $\mathcal F_{t-1}$-measurable.
+\end{proposition}
+\begin{proof}
+For fixed $[L,U]$, $y\mapsto W_\alpha(L,U;y)$ is continuous and piecewise linear with slope $-2/\alpha$ on $(-\infty,L)$, $0$ on $[L,U]$ and $+2/\alpha$ on $(U,\infty)$. Hence $D$ is continuous and piecewise linear with kinks only at the four endpoints. Below the smallest endpoint both scores have slope $-2/\alpha$, so $D$ is constant there; above the largest endpoint both have slope $+2/\alpha$, so $D$ is again constant. A continuous piecewise-linear function that is constant on both unbounded pieces attains the supremum of its absolute value at a kink. Both intervals are known when the window opens, so $c_t$ is too.
+\end{proof}
+
+Dividing by $\sigma_t$, which is also predictable, gives the bound for normalized scores: with $\tilde d_t=d_t/\sigma_t$ and $\tilde c_t=c_t/\sigma_t$, $|\tilde d_t|\le\tilde c_t$. The betting increment is $x_t=\tilde d_t/\tilde c_t\in[-1,1]$ (and $x_t=0$ if $\tilde c_t=0$), so no truncation is needed. Without the conservative shift below, $x_t=\tilde d_t/\tilde c_t=d_t/c_t$ because $\sigma_t$ cancels exactly; only the shifted version depends on the normalization scale. For any predictable $\lambda_t\in[0,1)$, $K_t=\prod_{i\le t}(1+\lambda_i x_i)$ is a nonnegative supermartingale under $H_0$, and Ville's inequality gives $P(\sup_t K_t\ge 1/\alpha_{\mathrm e})\le\alpha_{\mathrm e}$. We use $\alpha_{\mathrm e}=0.025$, that is, rejection when the e-process reaches 40, with two betting schemes:
+\begin{align}
+\text{$\lambda$-grid mixture:}\quad & E_t = \tfrac{1}{|\Lambda|}\textstyle\sum_{\lambda\in\Lambda}\prod_{i\le t}(1+\lambda x_i),\qquad \Lambda=\{0.05,0.1,0.2,0.3,0.5\};\\
+\text{ONS \citep{cutkosky2018}:}\quad & z_t=\tfrac{x_t}{1+\lambda_t x_t},\; A_t=1+\textstyle\sum_{i\le t}z_i^2,\; \lambda_{t+1}=\clip\!\Big(\lambda_t+\tfrac{2}{2-\ln 3}\tfrac{z_t}{A_t},\,0,\,0.5\Big),
+\end{align}
+with $\lambda_1=0$. A mixture of supermartingales is a supermartingale, so both are valid.
+
+\paragraph{Detection horizons.} Future paths are simulated by resampling moving blocks of the observed $x_t$ (block 12 at $H=5$, 8 at $H=20$; 5{,}000 paths; 40-year cap; 50 and 12.6 windows per year respectively). The detection time is the first window at which $E_t\ge40$. A \emph{conservative} variant shifts the observed normalized differences down so that their mean equals the lower bound of their 95\% bootstrap interval, $\tilde d'_t=\tilde d_t-(\bar{\tilde d}-\mathrm{CI}_{\mathrm{lo}})$, before dividing by $\tilde c_t$. Each scheme is calibrated under a null built by multiplying every resampled term by an independent Rademacher sign, which imposes conditional symmetry; detection years are not reported for any scheme whose null crossing share exceeds 0.025. Validity under the general (possibly skewed) martingale-difference null rests on Ville's inequality, not on the simulation.
+
+\begin{remark}[Why QLIKE stays offline]
+Given a forecast pair $(\hat v_{B,t},\hat v_{M,t})$, the QLIKE difference
+\[
+d_t=\QL(v_t,\hat v_{B,t})-\QL(v_t,\hat v_{M,t})=v_t\big(\hat v_{B,t}^{-1}-\hat v_{M,t}^{-1}\big)+\ln\big(\hat v_{B,t}/\hat v_{M,t}\big)
+\]
+is linear in $v_t>0$. For a discount model ($\hat v_{M,t}<\hat v_{B,t}$), $d_t$ is bounded above by $\ln(\hat v_{B,t}/\hat v_{M,t})$ but unbounded below ($d_t\to-\infty$ as $v_t\to\infty$), and a lower bound is exactly what a nonnegative betting martingale ($1+\lambda_t x_t\ge0$ with $\lambda_t>0$) needs to test $H_0:\E[d_t\mid\mathcal F_{t-1}]\le0$; for a general forecast pair no two-sided predictable bound exists. By \citet{bahadur1956}, without additional moment or tail assumptions the untruncated mean of such a sequence admits no distribution-free test with finite-sample guarantees, so QLIKE serves only as an offline diagnostic.
+\end{remark}
+
+\paragraph{Pre-registration and disclosure.} The gold model F-direction-v2, its features, thresholds and forward test ($\alpha_{\mathrm e}=0.025$, aGRAPA-style betting on Brier differences) were registered before any backtest. Experiments I and II are exploratory (27, 66 and 29 planned comparisons in the three main runs) with several post-hoc follow-ups. The saturation scale $\tau=0.25$ in~\eqref{eq:s1} was chosen after seeing regime-split results from earlier runs. None of the interval or variance models had pre-registered acceptance criteria, so none enters a forward record.
+
+\section{Experiment I: nonparametric conformal return intervals}\label{sec:exp1}
+
+Table~\ref{tab:intervals} and Figure~\ref{fig:intervals} summarize the 701 five-day and 364 twenty-day out-of-sample windows.
+
+\paragraph{The Gaussian benchmark over-covers.} Implied-volatility Gaussian intervals cover 0.9016 (5 days) and 0.9396 (20 days) at nominal 80\%, 0.9629 and 0.9670 at 90\%, and 0.8302 and 0.8297 at the one-standard-deviation level (nominal 0.6827). This is the interval counterpart of the variance risk premium: implied volatility is systematically high relative to subsequent realized moves.
+
+\paragraph{Conformal rescaling restores calibration and improves scores.} The expanding-window symmetric model M1\_sym\_exp covers 0.8074, 0.9016 and 0.6633 at 5 days and 0.7885, 0.9066 and 0.6758 at 20 days. Its intervals are 71.3\%--77.5\% as wide as the Gaussian benchmark across horizons and levels (71.5\%--80.0\% for the asymmetric M2\_asym\_exp), and mean Winkler scores fall by 3.54\%--12.29\% (3.82\%--11.40\% for M2\_asym\_exp). At 5 days and 80\% the paired raw improvement for M1 is 0.3696 (95\% CI [0.1462, 0.5479]); at 90\% it is 0.6680 [0.3858, 0.9120]. On the normalized score the 5-day improvements are 0.1866 [0.1013, 0.2586] at 80\% and 0.2834 [0.1517, 0.4045] at 90\%, and the 20-day improvements are 0.2560 [0.1323, 0.3740], 0.4438 [0.2511, 0.6176] and 0.1136 [0.0463, 0.1761] at the three levels. Every M1/M2 \texttt{\_exp} interval excludes zero, and the effect is positive in both halves of the sample and after removing 2020 (Appendix Table~\ref{tab:a1}).
+
+\paragraph{Tails and stress.} Calibration does not collapse in turbulent periods. The worst 50-window rolling coverage of M1\_sym\_exp at 5 days is 0.68 (80\%) and 0.82 (90\%), inside the 5th--95th percentile range of an independent Bernoulli benchmark (0.60--0.72 and 0.74--0.84). When VIX9D is at least 25 at the window start (82 windows), M1 covers 0.7683 at 80\% and 0.8902 at 90\%. At 20 days, the raw improvement in windows starting with VIX $\ge25$ (79 windows) is positive but imprecise at 80\% (1.5333, CI [$-$0.5498, 3.7817]) and clearly positive at 90\% (4.3582 [1.5232, 6.7482]).
+
+\paragraph{Adaptive conformal inference.} ACI on a rolling 100-window set does not improve on the simpler expanding-window rescaling: at 80\% the smallest step size gives an improvement of 0.1991 with an interval that includes zero ([$-$0.0512, 0.4032]), and larger steps do worse. Rolling (\texttt{\_emp}) calibration is likewise weaker than expanding calibration. When the underlying calibration mapping shifts only slowly, the variance reduction of an expanding sample outweighs the responsiveness of fixed-step online adaptation.
+
+\input{tables/tab2_intervals.tex}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_conformal_intervals.pdf}
+\caption{Experiment I. (a) Empirical minus nominal coverage for the Gaussian benchmark and the conformal models at 5 and 20 days; the right-hand labels give mean widths of M1/M2 relative to the benchmark. (b) Mean improvement in the normalized Winkler score over the Gaussian benchmark with 95\% moving-block bootstrap intervals. The 5-day normalized score was computed for M1 and M2 at 80\% and 90\% only.}
+\label{fig:intervals}
+\end{figure}
+
+\section{Experiment II: realized variance and volatility saturation}\label{sec:exp2}
+
+\paragraph{The implied-variance wedge.} On overlapping daily windows, VIX$^2$ exceeds the subsequent 20-day realized variance on 85.04\% of 9{,}280 days since January 1990, and VIX9D$^2$ exceeds the subsequent 5-day realized variance on 79.89\% of 4{,}003 days since January 2011. The shares remain high when VIX is at least 25 (83.96\% and 75.20\%). A forecaster should therefore discount implied variance; the question is how.
+
+\paragraph{Why a constant discount is fragile.} The constant discount Q0\_ratio improves on raw implied variance on the long 5-day track (QLIKE gain 0.0612, CI [0.0230, 0.0952]; Table~\ref{tab:variance}), but the gain comes entirely from calm markets: when VIX is at least 25 at the origin the difference turns negative ($-$0.0596, CI [$-$0.1985, 0.0326]; Table~\ref{tab:a2}). Applying the average discount (fitted $k$ moving from 0.4847 at the first refit to 0.6423 at the last, with 0.6284 at the midpoint) in a high-volatility regime understates the variance that follows. OLS log-linear models with free elasticity (Section~\ref{sec:method}) fail in the opposite direction. On track 1B in the windows starting 18 and 25 March 2020 they over-predicted realized variance by factors of 7.1158 and 3.7174 (HAR with VIX) and 6.0986 and 3.4372 (with term-structure slope), while raw VIX9D$^2$ was within a factor of 1.3836 and 1.2756. An elasticity above one extrapolates crisis-level implied variance far beyond what is realized. The free-elasticity Gamma GLM Q1\_free has a mixed record rather than a uniformly poor one: it beats Q0 on track 1A at 5 days (0.0154 [0.0026, 0.0316]) but is significantly worse than Q0 on 1B at 20 days ($-$0.0309 [$-$0.0898, $-$0.0031]).
+
+\paragraph{The saturating discount.} S1\_sat discounts strongly when implied volatility is low and converges to the raw implied variance as it rises (Figure~\ref{fig:variance}c); the fitted $\delta$ on track 1A at 5 days moves from 0.6856 (first refit, 1995) to 0.5736 (last refit, 2026). On the long 5-day track it improves on raw implied variance by 0.0798 [0.0502, 0.1083] and on the constant discount by 0.0186 [0.0044, 0.0356], and the gain over Q0 is concentrated where Q0 fails ($+$0.0738 [0.0185, 0.1552] when VIX $\ge25$). On the shorter 1B track the gain over Q0 is 0.0084 [$-$0.0008, 0.0203], which is positive but not significant. Adding HAR terms or the term-structure slope to the discounted benchmark yields no robust further gain. Against Q0 at 5 days, the HAR ratio model U1 gives 0.0113 [$-1.6\times10^{-6}$, 0.0269] on 1A (the lower bound is negative only in the sixth decimal place) and $-$0.0006 [$-$0.0089, 0.0076] on 1B, and HAR terms plus the slope (U2) give 0.0121 [$-$0.0075, 0.0345] on 1B. Bounding the slope with a $\tanh$ transform (U2t versus U2) changes the score by only $-$0.0002 [$-$0.0018, 0.0010].
+
+\paragraph{Twenty days: raw VIX is hard to beat.} At $H=20$ no model's interval excludes zero against raw VIX on either track (S1: 0.0262 [$-$0.0265, 0.0667] on 1A, $-$0.0002 [$-$0.0431, 0.0580] on 1B). On the short 1B track, a downside-return model and an IV30/IV3M anchor trail raw VIX ($d=-0.0893$ [$-$0.2652, 0.0507] and $-0.0293$ [$-$0.1405, 0.0497]; both intervals include zero).
+
+\input{tables/tab3_variance.tex}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_variance_qlike.pdf}
+\caption{Experiment II. (a) Mean QLIKE of raw implied variance (B0), the constant discount (Q0\_ratio) and the saturating discount (S1\_sat) on four tracks. (b) Paired differences with 95\% moving-block bootstrap intervals ($>0$ favours the first-named model). (c) The saturating variance multiplier for fitted $\delta$ values, against the constant Q0 multiplier on the same track; the shaded region marks VIX $\ge25$.}
+\label{fig:variance}
+\end{figure}
+
+\section{Experiment III: gold direction and forward detection horizons}\label{sec:exp3}
+
+\paragraph{Gold direction is not predictable with these features.} The registered F-direction-v2 model reproduces its public backtest exactly and attains a BSS of 0.0003 (95\% CI [$-$0.0104, 0.0139]) over 133 windows. It makes only three directional calls (two correct), against a climatology hit rate of 0.6015 for always predicting the majority direction. Eleven structural variants (Table~\ref{tab:gold}) all fail to improve it: sign constraints raise BSS by 0.0016 [$-$0.0019, 0.0057], exponential forgetting lowers it by up to 0.0412, and regime weighting, volatility-scaled ridge regression and a decomposition of real rates into breakeven and term-premium components are all statistically indistinguishable from V0. Under the theory-signed constraints the dollar coefficient is fixed at zero in 113 of 133 refits: contemporaneous gold--dollar co-movement does not translate into a 20-day-ahead signal.
+
+\input{tables/tab4_gold.tex}
+
+\paragraph{How long would the interval gains take to confirm?} Table~\ref{tab:eprocess} and Figure~\ref{fig:eprocess} apply the exact-bound e-process to the normalized Winkler differences of Experiment~I. At 5 days the $\lambda$-grid mixture would reach $E_t\ge40$ after a median of 6.48--8.46 years across levels, models and the two Gaussian benchmarks; the conservative median is 16.38--32.09 years. At 20 days, where windows are four times rarer, the median is 12.78--29.52 years. Predictable ONS betting is comparable but not better: its 5-day medians are 6.88--9.04 years and its conservative medians 16.49--28.32 years, with one combination not reaching its median within 40 years. The probability of detection within five years is at most 0.3566 at 5 days and at most 0.0904 at 20 days. Null crossing shares (0.0076--0.0190 at 5 days, 0.0032--0.0116 at 20 days) are below 0.025 throughout.
+
+\paragraph{Lesson from truncation.} An earlier version of the same calculation clipped $d_t/c$ at a fixed $c=3$ and reported 1.64 and 2.10 years at 90\%. Appendix Table~\ref{tab:a3} shows why: 39 windows fell below $-c$, and in every one of them the candidate interval missed the realized return. Clipping removed exactly the evidence against the narrower interval, shortening the apparent median horizon roughly fourfold (1.64 versus 7.20 years for M1 at 90\%). The exact bound of Proposition~\ref{prop:bound} removes this degree of freedom.
+
+\input{tables/tab5_eprocess.tex}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_eprocess_horizons.pdf}
+\caption{Experiment III, forward detection. (a) Median years until the exact-bound e-process reaches 40, for the $\lambda$-grid mixture and ONS betting, with conservative (lower-bound-shifted) medians at 5 days. (b) Probability of detection within five years and the null crossing share within 40 years (grid mixture), against $\alpha_{\mathrm e}=0.025$. Baseline: Gaussian intervals.}
+\label{fig:eprocess}
+\end{figure}
+
+\section{Methodological synthesis and practical applications}\label{sec:synthesis}
+
+The three experiments form a predictability hierarchy for daily-close data. \emph{First moments}: 20-day gold direction is not predictable from real rates, the dollar and momentum, and structural refinements do not change that. \emph{Second moments}: the level of short-horizon variance is predictable, mostly through a well-shaped discount of implied variance; beyond 5 days raw VIX remains a hard benchmark. \emph{Quantiles}: interval calibration improves robustly and significantly once the over-dispersion of implied volatility is corrected empirically.
+
+Offline significance does not imply forward verifiability. The interval gains are among the strongest effects we measured, yet a forward record would need a median of 6.48--8.46 years at 5 days, and 16.38--32.09 years conservatively, to confirm them at $\alpha_{\mathrm e}=0.025$. We therefore propose a two-track rule for any public forecasting project:
+\begin{enumerate}
+\item \textbf{Forward claims} use only bounded score differences with an exact predictable bound (Winkler differences with $c_t$ from Proposition~\ref{prop:bound}, Brier differences in $[-1,1]$), with betting rules, thresholds and nulls written down before the record starts.
+\item \textbf{Offline diagnostics} cover everything else, including all QLIKE comparisons, whose untruncated means admit no finite-sample test without moment assumptions \citep{bahadur1956}; they are reported as descriptions, not as evidence for a forward claim.
+\item Any e-process whose simulated null crossing share exceeds the nominal level is not used to report detection horizons, and no fixed clipping constant is used where an exact bound exists.
+\item Comparisons against implied variance use properly debiased baselines (the ratio $k=\overline{v/\IV^2}$ or a Gamma GLM); linear regression in variance space is avoided.
+\end{enumerate}
+\paragraph{Practical applications.} Three uses follow, each within the limits of the evidence above. First, for options and risk-range framing, expanding-window conformal rescaling is an optimizer-free, auditable historical mapping that corrects the over-coverage of implied-volatility Gaussian bands; the rescaled ranges can serve as a reference for strike ranges and for calibrating risk budgets, not as forecasts of option value. Second, for short-horizon variance calibration, a bounded saturating discount avoids both the crisis-period understatement of a constant discount and the extrapolation of log-OLS models, while at 20 days raw VIX remains a demanding default baseline. Third, for quantitative research governance, simulated detection horizons of untruncated exact-bound e-processes can serve as a gate before a model is promoted to live use or public tracking: they state in advance how long verification would take and prevent arbitrary truncation, such as $c=3$, from creating an illusion of fast detection.
+
+\paragraph{Limitations.} All interval and variance comparisons are exploratory or post hoc and number in the dozens, so individually significant results should be read with multiplicity in mind. Detection horizons assume that future differences resemble resampled historical blocks. The gold result is specific to the registered feature set.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\setcounter{table}{0}
+\renewcommand{\thetable}{A\arabic{table}}
+\renewcommand{\theHtable}{A\arabic{table}}
+\section{Robustness checks and full parameter diagnostics}\label{app:robust}
+
+\paragraph{Sub-samples and regimes.} Table~\ref{tab:a1} reports the 5-day interval improvements by sample half and excluding 2020, coverage by VIX9D regime, and the worst rolling coverage for the expanding and rolling variants. All \texttt{\_exp} improvements are positive in every slice. Table~\ref{tab:a2} gives the variance comparisons by VIX regime; the pattern that the constant discount fails and the saturating discount recovers when VIX is at least 25 holds on track 1A at 5 days and has the same sign but wide intervals elsewhere.
+
+\paragraph{Rademacher null calibration.} For the exact-bound e-processes, the null crossing shares in Table~\ref{tab:eprocess} come from resampled paths whose terms are multiplied by independent Rademacher signs. For the original round-47 e-process, which clipped at the 99\% quantile of $|d|$, Table~\ref{tab:a4} reports the share of centered null paths ($x-\bar x$) crossing 40, as a check of code and betting rule.
+
+\paragraph{Fixed bounds and truncation bias.} Table~\ref{tab:a3} contrasts the fixed bound $c=3$ with the exact bound. With the fixed bound, raising $c$ to 6 and 10 for the 80\% M1 comparison lengthens the median from 6.86 to 9.08 and 13.34 years, which shows how sensitive horizons are to an arbitrary constant. With the exact bound no such choice remains.
+
+\paragraph{Fitted parameters.} The saturating discount parameter $\delta$ (first, middle and last refits) is 0.6856, 0.5942, 0.5736 on track 1A at 5 days; 0.4685, 0.4222, 0.4118 on 1B at 5 days; 0.6589, 0.5325, 0.4196 on 1A at 20 days; and 0.4571, 0.1432, 0.2581 on 1B at 20 days. It never reached either bound of its parameter space. The constant-discount ratio $k$ on track 1A at 5 days is 0.4847, 0.6284 and 0.6423 at the same refits.
+
+\input{tables/tabA1_interval_robust.tex}
+\input{tables/tabA2_variance_regime.tex}
+\input{tables/tabA3_truncation.tex}
+\input{tables/tabA4_nullcheck.tex}
+
+\section{Reproducibility and data-licensing protocol}\label{app:repro}
+
+\paragraph{Public data.} Cboe series are read from the official daily history files (\url{https://cdn.cboe.com/api/global/us_indices/daily_prices/}, files \texttt{SPX\_History.csv}, \texttt{VIX\_History.csv}, \texttt{VIX9D\_History.csv}, \texttt{VIX3M\_History.csv}); FRED series by their identifiers through the FRED API. Each run records, for every input, the number of rows, first and last dates and a SHA-256 digest of the parsed series, so that a later rerun can confirm that it used identical inputs. Because the Cboe files grow daily, reproductions truncate each response to the recorded end date before comparison.
+
+\paragraph{Licensed data.} GLD prices from Tiingo are used under a licence that does not allow redistribution. They are fetched at run time, kept in memory and never written to disk. Every output object passes an automated guard that rejects price-like arrays before writing, and result files contain only counts, dates, digests and aggregate statistics. A replicator with their own data licence can rebuild the series locally and check it against the recorded digest; this paper and its replication files contain no GLD price or return values.
+
+\paragraph{Computation.} All experiments run on the Python 3.13 standard library with fixed seeds (a fresh generator seeded with 42 for every comparison). Each follow-up run first re-executes its predecessor and compares the outputs field by field, excluding only timestamps, repository identifiers and timings, before computing anything new. The full double-precision values behind every number in this paper are stored in the result files of the project repository (\texttt{research/r47}, \texttt{r56}, \texttt{r57} and \texttt{r62}). Tables show four decimal places and detection years two; figures and tables are generated by scripts that read only an aggregate extract of those files.
+
+\paragraph{Use of generative AI.} Generative AI (Claude, Anthropic) was used extensively in this project: to implement the research and evaluation code under the author's direction, to extract aggregate results from the result files, to draft the manuscript text, and to produce the LaTeX typesetting and figures. Gemini (Google) was also used to assist with an independent cross-check of the compiled manuscript against the reported results, a review of its structure and suggestions on wording. The author designed the experiments and the pre-registration, decided which analyses to run and report, checked the reported numbers against the result files, and takes full responsibility for the content and conclusions.
+
+\end{document}

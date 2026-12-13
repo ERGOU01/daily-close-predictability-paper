@@ -1,0 +1,33 @@
+\begin{table}[t]
+\centering
+\caption{Forward detection horizons of exact-bound e-processes on paired normalized Winkler differences (threshold $E_t\ge 40$, i.e.\ $\alpha=0.025$; 5{,}000 simulated paths; 40-year cap).}
+\label{tab:eprocess}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllrrrrrrrrr@{}}
+\toprule
+ & & & & & \multicolumn{4}{c}{$\lambda$-grid mixture} & \multicolumn{3}{c}{Predictable ONS} \\
+\cmidrule(lr){6-9}\cmidrule(l){10-12}
+Level & Model & Base & $\bar d$ & med.\ $c_t$ & Null & Median & $P(\le5\text{y})$ & Cons. & Null & Median & Cons. \\
+\midrule
+\multicolumn{12}{@{}l}{\textit{Panel A. $H=5$, 50 windows per year, block 12}}\\
+80\% & M1 & gauss & 0.1866 & 2.6978 & 0.0156 & 6.48 & 0.3566 & 16.38 & 0.0178 & 6.88 & 19.84 \\
+80\% & M1 & 365-day & 0.1648 & 2.5250 & 0.0156 & 7.37 & 0.3000 & 20.69 & 0.0178 & 8.04 & 25.30 \\
+80\% & M2 & gauss & 0.1789 & 2.8995 & 0.0148 & 7.36 & 0.3058 & 23.56 & 0.0178 & 7.76 & 28.32 \\
+80\% & M2 & 365-day & 0.1571 & 2.7267 & 0.0172 & 8.46 & 0.2590 & 32.09 & 0.0190 & 9.04 & $>40$ \\
+90\% & M1 & gauss & 0.2834 & 6.8618 & 0.0092 & 7.20 & 0.2656 & 18.76 & 0.0126 & 6.94 & 18.66 \\
+90\% & M1 & 365-day & 0.2486 & 6.3628 & 0.0108 & 7.96 & 0.2296 & 23.00 & 0.0156 & 7.72 & 23.44 \\
+90\% & M2 & gauss & 0.2685 & 8.0134 & 0.0094 & 7.68 & 0.1468 & 16.82 & 0.0132 & 7.48 & 16.49 \\
+90\% & M2 & 365-day & 0.2337 & 7.5144 & 0.0076 & 8.46 & 0.1004 & 21.18 & 0.0134 & 8.38 & 20.91 \\
+\midrule
+\multicolumn{12}{@{}l}{\textit{Panel B. $H=20$, 12.6 windows per year, block 8 (grid mixture only)}}\\
+80\% & M1 & gauss & 0.2560 & 2.6852 & 0.0086 & 12.78 & 0.0298 & -- & -- & -- & -- \\
+80\% & M2 & gauss & 0.2267 & 3.3421 & 0.0060 & 19.44 & 0.0032 & -- & -- & -- & -- \\
+90\% & M1 & gauss & 0.4438 & 8.3809 & 0.0032 & 21.03 & 0.0000 & -- & -- & -- & -- \\
+90\% & M2 & gauss & 0.4109 & 8.9858 & 0.0040 & 23.25 & 0.0000 & -- & -- & -- & -- \\
+$1\sigma$ & M1 & gauss & 0.1136 & 0.9779 & 0.0116 & 16.51 & 0.0904 & -- & -- & -- & -- \\
+$1\sigma$ & M2 & gauss & 0.1070 & 1.6554 & 0.0086 & 29.52 & 0.0132 & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{\linewidth}{\scriptsize Notes: $x_t=d_t/c_t$ without truncation, where $c_t$ is the exact per-window bound of Proposition~\ref{prop:bound}. ``Null'' is the share of Rademacher sign-flipped null paths that cross 40 within 40 years; detection years are reported only when it is at most 0.025. ``Cons.'' shifts $d$ down by the gap between its mean and the lower 95\% bootstrap bound before resampling. $>40$: median not reached within 40 years. Conservative horizons were not computed at $H=20$. Sources: round 56f (Panel A), round 62 (Panel B).}
+\end{table}

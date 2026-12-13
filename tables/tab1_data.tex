@@ -1,0 +1,35 @@
+\begin{table}[t]
+\centering
+\caption{Data sources and non-overlapping evaluation designs.}
+\label{tab:data}
+\footnotesize
+\begin{tabular}{@{}llrll@{}}
+\toprule
+\multicolumn{5}{@{}l}{\textit{Panel A. Input series (rows after calendar alignment)}}\\
+Series & Source & Rows & First & Last \\
+\midrule
+S\&P 500 index (SPX) & Cboe daily close & 13095 & 1975-01-02 & 2026-12-10 \\
+VIX (30-day implied vol.) & Cboe daily close & 9300 & 1990-01-02 & 2026-12-10 \\
+VIX9D (9-day implied vol.) & Cboe daily close & 4008 & 2011-01-04 & 2026-12-10 \\
+VIX3M (3-month implied vol.) & Cboe daily close & 4334 & 2009-09-18 & 2026-12-10 \\
+VX futures, 30-day interpolated & Cboe settlements & 3247 & 2013-05-20 & 2026-12-10 \\
+DFII10 (10y TIPS real yield) & FRED & 5941 & 2003-01-02 & 2026-09-30 \\
+DTWEXBGS (broad USD index) & FRED & 5198 & 2006-01-02 & 2026-09-25 \\
+T10YIE (10y breakeven) & FRED & 5942 & 2003-01-02 & 2026-10-01 \\
+THREEFYTP10 (10y term premium) & FRED & 9174 & 1990-01-02 & 2026-10-01 \\
+GLD adjusted close & Tiingo (licensed) & 5501 & 2004-11-18 & 2026-10-01 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Panel B. Evaluation designs (step $=H$ trading days, no overlap)}}\\
+Design & Burn-in & OOS $n$ & First origin & Last end \\
+\midrule
+Exp.\ I, $H=5$ (SPX, VIX9D) & 100 windows & 701 & 2012-12-31 & 2026-12-07 \\
+Exp.\ I, $H=20$ (SPX, VIX) & 100 windows & 364 & 1997-12-26 & 2026-12-08 \\
+Exp.\ II, 1A, $H=5$ (IV30) & from 1995 & 1606 & 1995-01-03 & 2026-12-08 \\
+Exp.\ II, 1B, $H=5$ (IV9) & 504 days & 552 & 2015-05-20 & 2026-12-08 \\
+Exp.\ II, 1A, $H=20$ (IV30) & from 1995 & 401 & 1995-01-03 & 2026-11-16 \\
+Exp.\ II, 1B, $H=20$ (IV30) & 504 days & 136 & 2015-05-20 & 2026-12-01 \\
+Exp.\ III, gold $H=20$ (GLD, FRED) & 10 years & 133 & 2016-02-08 & 2026-09-08 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{\linewidth}{\scriptsize Notes: Experiment~II trains on overlapping daily samples with $s+H\le t$ (expanding window) and refits at every non-overlapping evaluation origin. Track 1B starts once all features exist (2013-05-20) and uses 504 trading days of burn-in. GLD enters only through in-memory feature construction; no GLD prices or returns are reproduced anywhere in this paper. Sources: \texttt{research/r47}, \texttt{r56}, \texttt{r57}, \texttt{r62} result files.}
+\end{table}

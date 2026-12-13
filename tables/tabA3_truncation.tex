@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Truncation diagnostics at $H=5$: fixed clipping bound $c=3$ (round 56d) against the exact bound $c_t$ (round 56f), $\lambda$-grid mixture, normalized Winkler, baseline B0\_gauss.}
+\label{tab:a3}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{Fixed $c=3$, clipped to $[-1,1]$} & \multicolumn{2}{c}{Exact $c_t$} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-8}
+Level & Model & Share $d<-c$ & Clipped & Missed$\mid$clipped & Median yrs & Median yrs & Cons.\ yrs \\
+\midrule
+80\% & M1\_sym\_exp & 0.0000 & 0 & -- & 6.86 & 6.48 & 16.38 \\
+80\% & M2\_asym\_exp & 0.0328 & 23 & 1.0000 & 6.96 & 7.36 & 23.56 \\
+90\% & M1\_sym\_exp & 0.0556 & 39 & 1.0000 & 1.64 & 7.20 & 18.76 \\
+90\% & M2\_asym\_exp & 0.0556 & 39 & 1.0000 & 2.10 & 7.68 & 16.82 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{\linewidth}{\scriptsize Notes: ``Clipped'' counts windows with $d_t<-3$; ``Missed$\mid$clipped'' is the share of those in which the candidate interval missed the realized return. Every clipped window is a miss of the narrower interval, so the fixed bound discards precisely the evidence against it; the 1.64--2.10-year horizons at 90\% are an artefact of that truncation.}
+\end{table}
