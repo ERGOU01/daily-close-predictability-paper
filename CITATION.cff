@@ -12,6 +12,10 @@ date-released: "2026-12-14"
 url: "https://vincenthuang.me"
 repository-code: "https://github.com/ERGOU01/daily-close-predictability-paper"
 doi: "10.5281/zenodo.25153591"
+identifiers:
+  - type: url
+    value: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7820559"
+    description: "SSRN preprint"
 license:
   - CC-BY-4.0
   - MIT
